@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso 31 | Seu Ingresso. Seu Mundo.</title>
+    <!-- Carregamento do Tailwind CSS para utilitários -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tipografia Inter (Corpo) e Oxanium (Títulos - Mais futurista) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Oxanium:wght=400;700;800&display=swap" rel="stylesheet">
+    <!-- Ícones Outline (Lucide Icons) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        // Configuração de cores e fontes customizadas do Tailwind
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-bg': '#0B0E14',
+                        'primary-blue': '#3A75FF',
+                        'accent-orange': '#FF8A00',
+                        'text-light': '#E0E0E0',
+                        'text-soft': '#A0A0A0',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'], 
+                        title: ['Oxanium', 'sans-serif'], 
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 15px rgba(58, 117, 255, 0.7)',
+                        'neon-orange': '0 0 15px rgba(255, 138, 0, 0.7)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base do site */
+        body {
+            background-color: #0B0E14;
+            background-image: 
+                radial-gradient(circle, rgba(58, 117, 255, 0.05) 1px, transparent 1px),
+                radial-gradient(circle, rgba(58, 117, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        .neon-glitch {
+            text-shadow:
+                0 0 5px var(--tw-colors-primary-blue),
+                0 0 10px var(--tw-colors-primary-blue),
+                0 0 20px rgba(58, 117, 255, 0.5);
+            animation: flicker 4s infinite alternate;
+            font-weight: 800;
+        }
+
+        @keyframes flicker {
+            0%, 100% {
+                text-shadow:
+                    0 0 5px var(--tw-colors-primary-blue),
+                    0 0 10px var(--tw-colors-primary-blue),
+                    0 0 20px rgba(58, 117, 255, 0.5),
+                    2px 2px 0 var(--tw-colors-accent-orange);
+            }
+            50% {
+                text-shadow:
+                    0 0 8px var(--tw-colors-accent-orange),
+                    0 0 15px var(--tw-colors-accent-orange),
+                    0 0 30px rgba(255, 138, 0, 0.6),
+                    -2px -2px 0 var(--tw-colors-primary-blue);
+            }
+        }
+
+        .event-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(58, 117, 255, 0.5);
+        }
+        
+        .neon-glitch-dark {
+            text-shadow:
+                0 0 5px rgba(255, 0, 0, 0.9),
+                0 0 15px rgba(255, 0, 0, 0.7),
+                0 0 30px rgba(255, 0, 0, 0.5);
+            font-weight: 800;
+        }
+
+        /* Estilo para o loader */
+        .loader {
+            border: 4px solid #f3f3f3; /* Light grey */
+            border-top: 4px solid #3A75FF; /* Primary Blue */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Garante que os modais iniciem invisíveis, mas permite o controle JS */
+        #adminLoginModal, #contractModal, #buyModal {
+            display: none; 
+        }
+
+        /* Usamos a classe 'hidden' do Tailwind no HTML para o painel principal, mas controlamos a visibilidade dos modais via JS display=none/flex */
+        .hidden {
+            display: none !important;
+        }
+
+    </style>
+</head>
+
+<body class="min-h-screen font-sans bg-dark-bg text-text-light antialiased">
+    
+    <!-- 1. Header Fixo e Exclusivo (Sticky) -->
+    <header class="sticky top-0 z-50 bg-dark-bg/95 backdrop-blur-md border-b border-primary-blue/30 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-2">
+                <img src="https://i.postimg.cc/TwwkLNb3/acesso-31.png" alt="Acesso 31 Logo" class="h-32 md:h-40 w-auto">
+            </a>
+            <div class="flex-1 max-w-lg mx-4 hidden md:block self-center">
+                <div class="relative">
+                    <input type="text" placeholder="Buscar eventos, artistas ou locais..."
+                           class="w-full py-2 pl-10 pr-4 bg-[#141822] border border-primary-blue/50 rounded-lg text-text-light focus:ring-1 focus:ring-primary-blue focus:outline-none transition duration-200">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-text-soft"></i>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-4 self-center">
+                <div id="auth-status" class="text-xs text-text-soft/50 flex items-center">
+                    <i data-lucide="shield-check" class="h-4 w-4 mr-1 text-green-500"></i> Auth OK
+                </div>
+                <!-- Botão Admin, agora com a função de abrir o modal -->
+                <button onclick="showAdminLoginModal()" class="bg-primary-blue hover:bg-primary-blue/80 text-white py-2 px-4 rounded-lg font-medium text-sm transition duration-300 transform shadow-lg shadow-primary-blue/50">
+                    <i data-lucide="shield" class="h-4 w-4 inline-block mr-1 align-text-top"></i> Admin
+                </button>
+                <!-- Botão 'Minha Conta' corrigido para ter funcionalidade JS (showAccountMessage) -->
+                <button onclick="showAccountMessage()" class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium text-sm transition duration-300 transform shadow-lg shadow-red-600/50">
+                    <i data-lucide="ticket" class="h-4 w-4 inline-block mr-1 align-text-top"></i> Minha Conta
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- HERO e EVENTO DESTAQUE -->
+        <section class="text-center py-16 md:py-24">
+            <h1 class="font-title text-5xl sm:text-7xl lg:text-8xl mb-4 tracking-tighter neon-glitch uppercase">
+                ACESSO 31
+            </h1>
+            <p class="text-xl sm:text-2xl text-text-soft mb-8">
+                Seu Ingresso. Seu Mundo. Encontre tudo sobre o evento em nosso Instagram oficial.
+            </p>
+            <div class="mt-8 text-center">
+                <span class="text-accent-orange font-bold text-sm uppercase tracking-widest bg-[#141822] py-1 px-3 rounded-full border border-accent-orange/50">
+                    PRÓXIMO EVENTO: NOITE DO MEDO - 24/OUT
+                </span>
+            </div>
+        </section>
+
+        <hr class="border-primary-blue/30 my-10">
+
+        <section id="eventos" class="py-12">
+            <h2 class="font-title text-4xl sm:text-5xl text-primary-blue mb-10 border-l-4 border-accent-orange pl-4 text-center">
+                O EVENTO DESTAQUE
+            </h2>
+
+            <div class="flex justify-center">
+                <div class="block w-full max-w-4xl rounded-xl overflow-hidden event-card shadow-lg">
+                    <div class="relative h-[400px] bg-cover bg-center" style="background-image: url('https://i.postimg.cc/qMMZ9Rqq/noite-do-medooo.png');">
+                        <div class="absolute inset-0 bg-dark-bg/70 p-8 flex flex-col justify-end">
+                            <p class="text-accent-orange font-medium text-xl mb-2 flex items-center font-title uppercase">
+                                <i data-lucide="calendar" class="h-6 w-6 mr-2"></i>
+                                24/OUT (20:00) | GELA GOELA, UAUÁ/BA
+                            </p>
+                            <h3 class="font-title text-5xl sm:text-6xl text-white mb-4 leading-tight uppercase neon-glitch-dark">
+                                NOITE DO MEDO
+                            </h3>
+                            <p class="text-text-light text-lg mb-6 max-w-2xl">
+                                Prepare-se para a experiência de terror mais intensa da cidade. Vagas limitadas!
+                            </p>
+                            <div class="flex flex-col sm:flex-row justify-start space-y-3 sm:space-y-0 sm:space-x-4 pt-6 border-t border-accent-orange/50">
+                                <!-- Botão Comprar, agora com a função de abrir o modal -->
+                                <button onclick="showModal()" class="inline-flex items-center justify-center sm:justify-start bg-red-600 hover:bg-red-700 text-white py-3 px-6 rounded-lg font-bold text-lg uppercase shadow-lg shadow-red-600/50 transform hover:scale-[1.03] transition duration-300 ease-out">
+                                    <i data-lucide="ticket" class="h-5 w-5 inline-block mr-2"></i>
+                                    Comprar Ingresso
+                                </button>
+                                <a href="https://www.instagram.com/noitedomedo.oficial?igsh=aGQ0dWJ6dm1pbXJn&utm_source=qr" target="_blank" class="inline-flex items-center justify-center sm:justify-start bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-bold text-lg uppercase shadow-lg shadow-primary-blue/50 transform hover:scale-[1.03] transition duration-300 ease-out">
+                                    <i data-lucide="instagram" class="h-5 w-5 inline-block mr-2"></i>
+                                    Instagram
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-primary-blue/30 my-10">
+
+        <!-- User ID for Debugging -->
+        <div class="text-center text-sm text-text-soft mt-8">
+            <p>ID do Usuário (Para Debugging de Firestore): <span id="current-user-id" class="text-accent-orange font-mono">Carregando...</span></p>
+        </div>
+    </main>
+
+    <!-- ADMIN PANEL VIEW (Substitui o main-content ao logar) -->
+    <div id="admin-panel" class="hidden min-h-screen bg-dark-bg p-4 md:p-12">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="font-title text-4xl sm:text-5xl text-accent-orange mb-6 flex justify-between items-center">
+                <span class="border-l-4 border-primary-blue pl-4">Painel do Administrador - Pedidos</span>
+                <button onclick="logoutAdmin()" class="bg-red-700 hover:bg-red-800 text-white py-2 px-4 rounded-lg font-medium text-sm transition">
+                    <i data-lucide="log-out" class="h-4 w-4 inline-block mr-1 align-text-top"></i> Sair
+                </button>
+            </h2>
+
+            <div id="order-list-status" class="text-text-soft text-sm mb-4">Carregando pedidos...</div>
+
+            <!-- Tabela de Pedidos -->
+            <div class="overflow-x-auto bg-[#141822] rounded-xl shadow-neon-blue border border-primary-blue/50">
+                <table class="min-w-full divide-y divide-primary-blue/30">
+                    <thead class="bg-primary-blue/10">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-text-light uppercase tracking-wider">ID Curto</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-text-light uppercase tracking-wider">Contratante</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-text-light uppercase tracking-wider hidden sm:table-cell">Localidade / Tel</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-text-light uppercase tracking-wider">Total</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-text-light uppercase tracking-wider">Status</th>
+                            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-text-light uppercase tracking-wider">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body" class="divide-y divide-primary-blue/20">
+                        <!-- Conteúdo preenchido pelo JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 5. Rodapé (Visível apenas na tela de vendas) -->
+    <footer id="main-footer" class="bg-[#141822] border-t border-primary-blue/20 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <p class="text-text-soft text-sm">
+                &copy; 2025 Acesso 31. Todos os direitos reservados.
+            </p>
+            <p class="text-text-soft text-xs mt-2">
+                Termos de Uso | Política de Privacidade | Fale Conosco
+            </p>
+        </div>
+    </footer>
+    
+    <!-- MENSAGEM TEMPORÁRIA (Sucesso/Erro) -->
+    <div id="temp-message" class="fixed top-0 left-1/2 transform -translate-x-1/2 -translate-y-full mt-4 z-[101] p-4 rounded-lg text-white font-bold transition-all duration-500 ease-out shadow-xl hidden text-center"></div>
+
+    <!-- MODAL DE LOGIN ADMIN (Inicia com display: none no CSS global) -->
+    <div id="adminLoginModal" class="fixed inset-0 z-[105] bg-dark-bg/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeAdminLoginModal(event)">
+        <div class="bg-[#141822] w-full max-w-sm p-6 rounded-xl border border-primary-blue/50 shadow-neon-blue relative" onclick="event.stopPropagation()">
+            <button onclick="hideAdminLoginModal()" class="absolute top-4 right-4 text-text-soft hover:text-accent-orange transition">
+                <i data-lucide="x" class="h-6 w-6"></i>
+            </button>
+            <h3 class="font-title text-2xl text-primary-blue mb-6 border-b border-primary-blue/30 pb-2">
+                Acesso Restrito - Admin
+            </h3>
+            <input type="password" id="adminPassword" placeholder="Digite a senha de administrador" 
+                   class="w-full py-2 px-4 mb-4 bg-dark-bg border border-text-soft/30 rounded-lg text-text-light focus:ring-1 focus:ring-accent-orange focus:outline-none placeholder-text-soft/60">
+            <button onclick="attemptLogin()" id="login-button" class="w-full bg-accent-orange hover:bg-accent-orange/80 text-white py-2 rounded-lg font-bold text-lg uppercase transition duration-300">
+                Entrar
+            </button>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE VISUALIZAÇÃO DO CONTRATO (Inicia com display: none no CSS global) -->
+    <div id="contractModal" class="fixed inset-0 z-[105] bg-dark-bg/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="hideContractModal(event)">
+        <div class="bg-[#141822] w-full max-w-3xl h-full max-h-[90%] p-6 rounded-xl border border-primary-blue/50 shadow-neon-blue relative flex flex-col" onclick="event.stopPropagation()">
+            <button onclick="hideContractModal()" class="absolute top-4 right-4 text-text-soft hover:text-accent-orange transition z-10">
+                <i data-lucide="x" class="h-6 w-6"></i>
+            </button>
+
+            <h3 class="font-title text-2xl text-primary-blue mb-4 border-b border-primary-blue/30 pb-2">
+                Conteúdo do Contrato ABNT - Pedido ID: <span id="contract-order-id" class="text-accent-orange"></span>
+            </h3>
+            
+            <div id="contract-content-display" class="flex-grow overflow-y-auto whitespace-pre-wrap font-mono text-sm bg-dark-bg p-4 rounded-lg border border-primary-blue/20 text-text-light">
+                <!-- Conteúdo do contrato será inserido aqui -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE COMPRA DE INGRESSOS (Inicia com display: none no CSS global) -->
+    <div id="buyModal" class="fixed inset-0 z-[100] bg-dark-bg/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal(event)">
+        <div class="bg-[#141822] w-full max-w-lg p-6 sm:p-8 rounded-xl border border-primary-blue/50 shadow-neon-blue relative" onclick="event.stopPropagation()">
+            <button onclick="hideModal()" class="absolute top-4 right-4 text-text-soft hover:text-accent-orange transition">
+                <i data-lucide="x" class="h-6 w-6"></i>
+            </button>
+
+            <h3 class="font-title text-3xl text-primary-blue mb-4 border-b border-primary-blue/30 pb-2">
+                Finalizar Compra de Ingresso
+            </h3>
+            <p class="text-text-light text-xl font-bold mb-6">NOITE DO MEDO - 24/OUT</p>
+            
+            <!-- CAMPOS DE DADOS PESSOAIS (Nome, Localidade e TELEFONE) -->
+            <div class="space-y-3 mb-6">
+                <input type="text" id="clientName" placeholder="Nome Completo (Contratante)" required
+                       class="w-full py-2 px-4 bg-dark-bg border border-text-soft/30 rounded-lg text-text-light focus:ring-1 focus:ring-accent-orange focus:outline-none placeholder-text-soft/60">
+                <input type="text" id="clientLocality" placeholder="Sua Cidade/Localidade" required
+                       class="w-full py-2 px-4 bg-dark-bg border border-text-soft/30 rounded-lg text-text-light focus:ring-1 focus:ring-accent-orange focus:outline-none placeholder-text-soft/60">
+                <input type="tel" id="clientPhone" placeholder="Telefone de Contato (Com DDD, ex: 74988887777)" required maxlength="11"
+                       class="w-full py-2 px-4 bg-dark-bg border border-text-soft/30 rounded-lg text-text-light focus:ring-1 focus:ring-accent-orange focus:outline-none placeholder-text-soft/60">
+            </div>
+
+            <!-- Conteúdo da Compra (Tipos de Ingresso e Quantidade) -->
+            <div id="ticket-options" class="space-y-4 mb-6">
+                <!-- Opção Pessoa Única -->
+                <div class="flex justify-between items-center bg-dark-bg p-3 rounded-lg border border-text-soft/20">
+                    <div class="flex-1">
+                        <p class="font-bold text-lg text-text-light">Ingresso Pessoa Única</p>
+                        <p class="text-accent-orange font-title text-xl">R$ 15,00</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="changeQuantity('single', -1)" class="w-8 h-8 rounded-full bg-primary-blue/20 text-primary-blue hover:bg-primary-blue/40 transition flex items-center justify-center">-</button>
+                        <span id="quantity-single" class="w-6 text-center text-lg font-mono">0</span>
+                        <button onclick="changeQuantity('single', 1)" class="w-8 h-8 rounded-full bg-primary-blue/20 text-primary-blue hover:bg-primary-blue/40 transition flex items-center justify-center">+</button>
+                    </div>
+                </div>
+
+                <!-- Opção Casal -->
+                <div class="flex justify-between items-center bg-dark-bg p-3 rounded-lg border border-accent-orange/20">
+                    <div class="flex-1">
+                        <p class="font-bold text-lg text-text-light">Ingresso Casal</p>
+                        <p class="text-accent-orange font-title text-xl">R$ 25,00</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="changeQuantity('couple', -1)" class="w-8 h-8 rounded-full bg-primary-blue/20 text-primary-blue hover:bg-primary-blue/40 transition flex items-center justify-center">-</button>
+                        <span id="quantity-couple" class="w-6 text-center text-lg font-mono">0</span>
+                        <button onclick="changeQuantity('couple', 1)" class="w-8 h-8 rounded-full bg-primary-blue/20 text-primary-blue hover:bg-primary-blue/40 transition flex items-center justify-center">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TERMOS DE RESPONSABILIDADE (SEÇÃO FORMAL) -->
+            <div class="mt-4 p-4 bg-dark-bg/50 border border-red-700/50 rounded-lg max-h-52 overflow-y-auto">
+                <p class="font-bold text-lg text-red-500 mb-2 font-title uppercase">
+                    TERMO DE ADESÃO E RESPONSABILIDADE AO EVENTO "NOITE DO MEDO"
+                </p>
+                <div class="text-sm text-text-soft space-y-3">
+                    <p class="font-bold text-red-400">1. DECLARAÇÃO DE RESPONSABILIDADE E CONDIÇÃO DE ACESSO POR IDADE:</p>
+                    <p>O participante declara ter ciência das regras de idade para acesso ao evento. É permitida a entrada de **menores de idade até 13 (treze) anos**, desde que estejam, *obrigatoriamente*, acompanhados por um dos pais ou responsável legal, portando autorização por escrito e documento oficial com foto. **A venda e o consumo de bebidas alcoólicas são estritamente proibidos para menores de 18 (dezoito) anos**, sendo a apresentação de documento oficial de identificação com foto (RG/CNH) *condição obrigatória e inegociável* para aquisição de quaisquer produtos etílicos.</p>
+
+                    <p class="font-bold text-red-400">2. CONCORDÂNCIA COM O CÓDIGO DE VESTIMENTA (TRAJE):</p>
+                    <p>O ingresso é *estritamente* condicionado à utilização de Traje Temático (Cosplay ou Fantasia completa de Terror) durante toda a permanência no local. Trajes simples, roupas casuais ou vestimentas incompletas implicarão na **negação de acesso**, sem direito a reembolso.</p>
+
+                    <p class="font-bold text-red-400">3. CONDUTA E SEGURANÇA:</p>
+                    <p>O participante concorda em aderir a todas as regras de conduta estabelecidas pela organização. Atos de violência, vandalismo ou perturbação da ordem pública resultarão na **expulsão imediata do local**, reservando-se à organização o direito de acionar as autoridades competentes.</p>
+
+                    <p class="font-bold text-red-400">4. SERVIÇOS ADICIONAIS:</p>
+                    <p>O serviço de maquiagem de terror, quando oferecido no local por terceiros contratados, é uma conveniência **opcional** e possui custo **adicional** que não está incluso no valor do ingresso.</p>
+                </div>
+            </div>
+
+            <!-- ACEITE DO TERMO -->
+            <div class="mt-4 flex items-center">
+                <input type="checkbox" id="acceptTerms" onchange="updateCart()" class="h-5 w-5 rounded border-red-600 bg-dark-bg text-red-600 focus:ring-red-500 transition cursor-pointer">
+                <label for="acceptTerms" class="ml-2 text-text-light font-bold cursor-pointer select-none">
+                    Declaro ciência e aceito os <span class="text-red-500 hover:text-red-400">Termos de Adesão e Responsabilidade</span>.
+                </label>
+            </div>
+
+            <!-- Total -->
+            <div class="mt-6 pt-4 border-t border-text-soft/30 flex justify-between items-center">
+                <p class="text-text-light text-2xl font-bold">VALOR TOTAL:</p>
+                <p id="total-amount" class="text-accent-orange font-title text-3xl font-extrabold">R$ 0,00</p>
+            </div>
+
+            <!-- Botão Comprar Ingresso -->
+            <button onclick="completePurchase()" id="checkout-button" class="mt-6 w-full bg-red-600 opacity-50 cursor-not-allowed text-white py-3 rounded-lg font-bold text-xl uppercase transition duration-300 transform shadow-lg shadow-red-600/50 flex items-center justify-center" disabled>
+                Comprar Ingresso
+            </button>
+        </div>
+    </div>
+
+
+    <script type="module">
+        // Importações do Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, addDoc, collection, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Ativar logging para o Firestore (ajuda no debug)
+        setLogLevel('Debug');
+
+        // Variáveis Globais (fornecidas pelo ambiente)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db = null;
+        let auth = null;
+        let userId = null;
+        let isFirestoreReady = false;
+        let adminLoggedIn = false; 
+        const ADMIN_PASSWORD = "euquemvendo"; 
+
+        // Elementos principais do layout
+        const mainContent = document.getElementById('main-content');
+        const adminPanel = document.getElementById('admin-panel');
+        const mainFooter = document.getElementById('main-footer');
+        const ordersTableBody = document.getElementById('orders-table-body');
+        const orderListStatus = document.getElementById('order-list-status');
+        const currentUserIdDisplay = document.getElementById('current-user-id');
+        
+        // Variáveis do formulário (preenchidas em setupEventListeners)
+        let totalAmountElement = null;
+        let checkoutButton = null;
+        let clientNameInput = null;
+        let clientLocalityInput = null;
+        let clientPhoneInput = null;
+
+
+        // Inicialização do Firebase e Autenticação (Fluxo mais robusto com onAuthStateChanged)
+        async function initializeFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // 1. Inicia o processo de autenticação
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // 2. Espera pelo estado final da autenticação
+                onAuthStateChanged(auth, (user) => {
+                    userId = user ? user.uid : crypto.randomUUID();
+                    isFirestoreReady = true;
+                    
+                    // Atualiza status na UI
+                    document.getElementById('auth-status').innerHTML = '<i data-lucide="shield-check" class="h-4 w-4 mr-1 text-green-500"></i> Firebase OK';
+                    currentUserIdDisplay.textContent = userId;
+                    lucide.createIcons();
+                    console.log("Firebase Auth State Finalizado. User ID:", userId);
+
+                    // Se estiver no painel, inicia o listener agora
+                    if (adminLoggedIn) setupAdminListener(); 
+                }, (error) => {
+                    console.error("Erro no Listener de Autenticação:", error);
+                    isFirestoreReady = false;
+                    document.getElementById('auth-status').innerHTML = '<i data-lucide="shield-alert" class="h-4 w-4 mr-1 text-red-500"></i> Erro Auth';
+                    currentUserIdDisplay.textContent = "ERRO AO AUTENTICAR";
+                    lucide.createIcons();
+                });
+
+            } catch (error) {
+                console.error("Erro CRÍTICO ao inicializar Firebase:", error);
+                document.getElementById('auth-status').innerHTML = '<i data-lucide="shield-alert" class="h-4 w-4 mr-1 text-red-500"></i> Erro Init';
+                isFirestoreReady = false;
+                showTempMessage("Erro de conexão CRÍTICO com o Firebase.", 'error');
+                lucide.createIcons();
+            }
+        }
+        
+        // Função para configurar event listeners e referências DOM após o carregamento
+        function setupEventListeners() {
+            try {
+                totalAmountElement = document.getElementById('total-amount');
+                checkoutButton = document.getElementById('checkout-button');
+                clientNameInput = document.getElementById('clientName');
+                clientLocalityInput = document.getElementById('clientLocality');
+                clientPhoneInput = document.getElementById('clientPhone');
+
+                // Adicionar listeners aos inputs
+                if (clientPhoneInput) {
+                    clientPhoneInput.addEventListener('input', (e) => {
+                        e.target.value = e.target.value.replace(/[^0-9]/g, '').substring(0, 11);
+                        updateCart(); 
+                    });
+                }
+                if (clientNameInput) clientNameInput.addEventListener('input', updateCart);
+                if (clientLocalityInput) clientLocalityInput.addEventListener('input', updateCart);
+                
+            } catch (e) {
+                console.error("Erro ao configurar listeners do formulário:", e);
+            }
+
+             lucide.createIcons();
+             updateCart();
+        }
+
+        initializeFirebase();
+        document.addEventListener('DOMContentLoaded', setupEventListeners);
+
+
+        // ----------------------------------------------------
+        // LÓGICA DE ADMINISTRAÇÃO E AUTENTICAÇÃO
+        // ----------------------------------------------------
+
+        window.showAdminLoginModal = showAdminLoginModal;
+        window.hideAdminLoginModal = hideAdminLoginModal;
+        window.closeAdminLoginModal = closeAdminLoginModal;
+        window.attemptLogin = attemptLogin;
+        window.logoutAdmin = logoutAdmin;
+        window.showContractModal = showContractModal;
+        window.hideContractModal = hideContractModal;
+
+
+        // FUNÇÃO DE MODAL ADMIN CORRIGIDA: Usa display='flex'
+        function showAdminLoginModal() {
+            try {
+                const adminLoginModal = document.getElementById('adminLoginModal');
+                const adminPasswordInput = document.getElementById('adminPassword');
+                if (adminLoginModal && adminPasswordInput) {
+                    // Força a exibição
+                    adminLoginModal.style.display = 'flex'; 
+                    adminPasswordInput.value = '';
+                }
+            } catch(e) { console.error("Erro ao mostrar modal Admin:", e); }
+        }
+
+        function hideAdminLoginModal() {
+            try {
+                const adminLoginModal = document.getElementById('adminLoginModal');
+                if (adminLoginModal) {
+                    // Força o ocultamento
+                    adminLoginModal.style.display = 'none'; 
+                }
+            } catch(e) { console.error("Erro ao esconder modal Admin:", e); }
+        }
+
+        function closeAdminLoginModal(event) {
+            const adminLoginModal = document.getElementById('adminLoginModal');
+            if (event.target === adminLoginModal) {
+                hideAdminLoginModal();
+            }
+        }
+
+        function attemptLogin() {
+            const passwordInput = document.getElementById('adminPassword');
+            if (passwordInput && passwordInput.value === ADMIN_PASSWORD) {
+                adminLoggedIn = true;
+                showAdminPanel();
+                hideAdminLoginModal();
+                showTempMessage("Login de administrador bem-sucedido!", 'success');
+            } else {
+                showTempMessage("Senha incorreta. Acesso negado.", 'error');
+                if (passwordInput) passwordInput.value = '';
+            }
+        }
+
+        function showAdminPanel() {
+            if (!adminLoggedIn) return;
+
+            // Esconde o conteúdo do usuário
+            mainContent.classList.add('hidden');
+            mainFooter.classList.add('hidden');
+            
+            // Exibe o painel de administração
+            adminPanel.classList.remove('hidden');
+            document.body.style.backgroundImage = 'none'; // Remove o fundo de pontos para a área de admin
+            
+            lucide.createIcons();
+            setupAdminListener();
+        }
+
+        function logoutAdmin() {
+            adminLoggedIn = false;
+            adminPanel.classList.add('hidden');
+            
+            // Exibe o conteúdo do usuário
+            mainContent.classList.remove('hidden');
+            mainFooter.classList.remove('hidden');
+            document.body.style.backgroundImage = ''; // Restaura o fundo
+            showTempMessage("Sessão de administrador encerrada.", 'warning');
+        }
+        
+        /**
+         * Configura o listener em tempo real para os pedidos no Firestore.
+         */
+        function setupAdminListener() {
+            if (!isFirestoreReady) {
+                orderListStatus.textContent = "Erro: Conexão com o Firebase falhou. Não é possível carregar os pedidos.";
+                return;
+            }
+            
+            orderListStatus.textContent = "Ouvindo atualizações em tempo real...";
+
+            const ordersQuery = query(collection(db, `artifacts/${appId}/public/data/orders`));
+
+            onSnapshot(ordersQuery, (snapshot) => {
+                const orders = [];
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    orders.push({ id: doc.id, ...data });
+                });
+                
+                renderOrders(orders);
+            }, (error) => {
+                console.error("Erro ao receber dados do Firestore:", error);
+                orderListStatus.textContent = `Erro ao carregar pedidos: ${error.message}`;
+                showTempMessage("Erro ao carregar a lista de pedidos.", 'error');
+            });
+        }
+        
+        /**
+         * Renderiza a lista de pedidos na tabela.
+         */
+        function renderOrders(orders) {
+            ordersTableBody.innerHTML = ''; // Limpa o conteúdo existente
+            
+            if (orders.length === 0) {
+                ordersTableBody.innerHTML = `<tr><td colspan="6" class="px-6 py-4 text-center text-text-soft">Nenhum pedido encontrado.</td></tr>`;
+                orderListStatus.textContent = `Pedidos carregados: 0`;
+                return;
+            }
+
+            // Ordena pelo mais recente
+            orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-primary-blue/10 transition duration-150';
+
+                // Formatação simples da data de criação (não usada na tabela, mas bom para debug)
+                // const date = new Date(order.createdAt).toLocaleDateString('pt-BR');
+                // const time = new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const phoneLink = `https://wa.me/55${order.phone}?text=Ol%C3%A1%2C%20${encodeURIComponent(order.name)}.`;
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-primary-blue">${order.id.substring(0, 8)}...</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text-light">${order.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-text-soft hidden sm:table-cell">
+                        ${order.locality}<br>
+                        <a href="${phoneLink}" target="_blank" class="text-accent-orange hover:underline">(${order.phone})</a>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-accent-orange">${order.totalFormatted}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === 'Pendente Pagamento' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}">
+                            ${order.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                        <button onclick="showContractModal('${order.id}', '${order.contractContent.replace(/'/g, "\\'")}')" class="text-primary-blue hover:text-primary-blue/80 hover:underline transition">
+                            <i data-lucide="file-text" class="h-4 w-4 inline-block mr-1"></i> Ver Contrato
+                        </button>
+                    </td>
+                `;
+                ordersTableBody.appendChild(row);
+            });
+            lucide.createIcons(); // Re-renderiza ícones
+            orderListStatus.textContent = `Pedidos carregados: ${orders.length} (Atualização em tempo real)`;
+        }
+
+        function showContractModal(orderId, contractContent) {
+            try {
+                document.getElementById('contract-order-id').textContent = orderId.substring(0, 8);
+                // Substitui quebras de linha no conteúdo para renderização correta em 'whitespace-pre-wrap'
+                document.getElementById('contract-content-display').textContent = contractContent; 
+                document.getElementById('contractModal').style.display = 'flex';
+            } catch(e) { console.error("Erro ao mostrar modal Contrato:", e); }
+        }
+
+        function hideContractModal(event) {
+            const contractModal = document.getElementById('contractModal');
+            if (!event || event.target === contractModal) {
+                 contractModal.style.display = 'none';
+            }
+        }
+
+
+        // ----------------------------------------------------
+        // LÓGICA DE COMPRA (AGORA COM DISPLAY DIRETO)
+        // ----------------------------------------------------
+
+        // Expondo as funções de compra para o escopo global do HTML
+        window.completePurchase = completePurchase; 
+        window.changeQuantity = changeQuantity;
+        window.updateCart = updateCart;
+        window.showModal = showModal;
+        window.hideModal = hideModal;
+        window.closeModal = closeModal;
+        window.showTempMessage = showTempMessage;
+        window.showAccountMessage = showAccountMessage;
+        
+        const WHATSAPP_NUMBER = '5574988887777'; 
+
+        // Variáveis de estado para o carrinho
+        let cart = {
+            single: { price: 15.00, quantity: 0, description: "Ingresso Pessoa Única" }, 
+            couple: { price: 25.00, quantity: 0, description: "Ingresso Casal" }
+        };
+        
+        // Nova função para o botão "Minha Conta" (Apenas placeholder com mensagem)
+        function showAccountMessage() {
+             showTempMessage("Funcionalidade de Minha Conta indisponível. Por favor, utilize o WhatsApp para contato.", 'warning');
+        }
+
+        // FUNÇÕES DE MODAL DE COMPRA CORRIGIDAS: Usa display='flex'
+        function showModal() { 
+            try {
+                const modal = document.getElementById('buyModal');
+                if (modal) {
+                    // Força a exibição
+                    modal.style.display = 'flex'; 
+                    lucide.createIcons(); 
+                }
+            } catch(e) { console.error("Erro ao mostrar modal de Compra:", e); }
+        }
+
+        function hideModal() { 
+            try {
+                const modal = document.getElementById('buyModal');
+                if (modal) {
+                    // Força o ocultamento
+                    modal.style.display = 'none'; 
+                }
+            } catch(e) { console.error("Erro ao esconder modal de Compra:", e); }
+        }
+
+        function closeModal(event) { 
+            const modal = document.getElementById('buyModal');
+            if (event.target === modal) { 
+                hideModal(); 
+            } 
+        }
+
+
+        function updateCart() {
+            // Garante que as referências do DOM estão disponíveis
+            if (!totalAmountElement || !checkoutButton || !clientNameInput || !clientPhoneInput || !clientLocalityInput) {
+                // Tenta buscar novamente se não estiverem definidas (em caso de clique rápido)
+                setupEventListeners();
+                if (!checkoutButton) return; // Se ainda não estiver pronto, sai
+            }
+            
+            let total = 0;
+            let totalQuantity = 0;
+
+            for (const type in cart) {
+                total += cart[type].price * cart[type].quantity;
+                totalQuantity += cart[type].quantity;
+                const quantityElement = document.getElementById(`quantity-${type}`);
+                if (quantityElement) {
+                    quantityElement.textContent = cart[type].quantity;
+                }
+            }
+
+            const termsAccepted = document.getElementById('acceptTerms')?.checked;
+            const hasTickets = totalQuantity > 0;
+            const nameFilled = clientNameInput.value.trim().length > 3;
+            const phoneFilled = clientPhoneInput.value.trim().length >= 10; 
+            const localityFilled = clientLocalityInput.value.trim().length > 2; 
+
+            totalAmountElement.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            const canCheckout = hasTickets && termsAccepted && nameFilled && phoneFilled && localityFilled; 
+
+            // Habilita/Desabilita o botão de checkout
+            if (canCheckout) {
+                checkoutButton.removeAttribute('disabled');
+                checkoutButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                checkoutButton.classList.add('hover:bg-red-700');
+                checkoutButton.innerHTML = 'Comprar Ingresso';
+            } else {
+                checkoutButton.setAttribute('disabled', 'disabled');
+                checkoutButton.classList.add('opacity-50', 'cursor-not-allowed');
+                checkoutButton.classList.remove('hover:bg-red-700');
+                checkoutButton.innerHTML = 'Comprar Ingresso'; // O texto base permanece o mesmo
+            }
+        }
+
+        function changeQuantity(type, delta) {
+            let newQuantity = cart[type].quantity + delta;
+            if (newQuantity < 0) newQuantity = 0;
+            if (newQuantity > 10) newQuantity = 10;
+            cart[type].quantity = newQuantity;
+            updateCart();
+        }
+
+        /**
+         * NOVO FLUXO: 1. Salva no Firestore, 2. Abre WhatsApp.
+         */
+        async function completePurchase() {
+            // Garante que as referências do DOM estão disponíveis
+             if (!checkoutButton || !clientNameInput || !clientPhoneInput || !clientLocalityInput) {
+                showTempMessage("Erro de inicialização do formulário. Tente recarregar a página.", 'error');
+                return;
+            }
+
+            // Desativa o botão e mostra o loader
+            checkoutButton.setAttribute('disabled', 'disabled');
+            checkoutButton.innerHTML = '<span class="loader mr-2"></span> Processando...';
+
+            if (!isFirestoreReady) {
+                 console.error("ERRO: O Firebase não está pronto. O login falhou ou ainda está pendente.");
+                 showTempMessage("Falha ao registrar pedido! Servidor indisponível ou erro de login.", 'error');
+                 updateCart(); 
+                 return;
+            }
+
+            const totalQuantity = cart.single.quantity + cart.couple.quantity;
+            const clientName = clientNameInput.value.trim();
+            const clientLocality = clientLocalityInput.value.trim(); 
+            const clientPhone = clientPhoneInput.value.trim();
+            const totalAmount = (cart.single.price * cart.single.quantity) + (cart.couple.price * cart.couple.quantity);
+
+            // Revalidação de segurança
+            if (!document.getElementById('acceptTerms')?.checked || totalQuantity === 0 || clientName.length < 4 || clientPhone.length < 10 || clientLocality.length < 3) {
+                 showTempMessage("Erro: Verifique todos os campos obrigatórios e aceite os termos.", 'error');
+                 updateCart(); // Restaura o botão
+                 return;
+            }
+
+            const orderData = {
+                name: clientName,
+                locality: clientLocality,
+                phone: clientPhone,
+                items: getItemsList(true), // Objeto para Firestore
+                total: parseFloat(totalAmount.toFixed(2)),
+                totalFormatted: totalAmountElement.textContent,
+                status: 'Pendente Pagamento',
+                userId: userId, // Usando o userId garantido pela onAuthStateChanged
+                createdAt: new Date().toISOString(),
+                contractContent: getABNTContractContent({
+                    name: clientName,
+                    locality: clientLocality,
+                    phone: clientPhone,
+                    items: getItemsList(false), // String para Contrato
+                    total: totalAmountElement.textContent,
+                    today: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+                }),
+                eventName: "NOITE DO MEDO"
+            };
+
+            let success = true;
+
+            // 1. Salva no Firestore
+            try {
+                const orderId = await saveContractToFirestore(orderData);
+                console.log("Pedido salvo com ID:", orderId);
+                orderData.orderId = orderId; // Adiciona o ID para a mensagem do WhatsApp
+            } catch (error) {
+                // LOG DETALHADO PARA DEBUGGING
+                console.error("ERRO CRÍTICO ao salvar pedido no Firestore:", error);
+                
+                // Mensagem de erro que o usuário vê (mantendo a instrução do console)
+                showTempMessage("Falha ao registrar pedido! Verifique o console (F12) para detalhes do erro: " + error.message, 'error');
+                success = false;
+            }
+
+            if (success) {
+                // 2. Abre o WhatsApp com a mensagem pré-preenchida
+                openWhatsAppChat(orderData);
+                
+                // 3. Feedback e reset
+                showTempMessage("Pedido registrado com sucesso! Abrindo o WhatsApp para finalizar.", 'success');
+                
+                setTimeout(() => {
+                    hideModal();
+                    clientNameInput.value = ''; 
+                    clientLocalityInput.value = ''; 
+                    clientPhoneInput.value = '';
+                    cart.single.quantity = 0;
+                    cart.couple.quantity = 0;
+                    document.getElementById('acceptTerms').checked = false;
+                    updateCart();
+                }, 100);
+            } else {
+                 updateCart(); // Restaura o botão em caso de falha
+            }
+        }
+
+        // Função para salvar no Firestore
+        async function saveContractToFirestore(data) {
+            if (!isFirestoreReady || !db) {
+                // Esta verificação é redundante, mas serve como um último recurso
+                throw new Error("Firestore não está pronto. Falha na Inicialização ou Autenticação.");
+            }
+            
+            try {
+                // Coleção de pedidos públicos (Admin precisa ver todos)
+                const ordersCollectionRef = collection(db, `artifacts/${appId}/public/data/orders`);
+                
+                // Adiciona o documento e retorna o ID
+                const docRef = await addDoc(ordersCollectionRef, data);
+                return docRef.id;
+            } catch (firestoreError) {
+                // Relança o erro para ser capturado no completePurchase()
+                throw firestoreError; 
+            }
+        }
+
+
+        // Função auxiliar para montar a lista de itens
+        function getItemsList(isObject = false) {
+            let listString = '';
+            let listObject = [];
+            
+            if (cart.single.quantity > 0) {
+                const totalSingle = cart.single.quantity * cart.single.price;
+                listString += `* ${cart.single.quantity} Ingresso Pessoa Única (${totalSingle.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})\n`;
+                listObject.push({ type: 'single', qty: cart.single.quantity, price: cart.single.price, total: totalSingle });
+            }
+            if (cart.couple.quantity > 0) {
+                const totalCouple = cart.couple.quantity * cart.couple.price;
+                listString += `* ${cart.couple.quantity} Ingresso Casal (${totalCouple.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})\n`;
+                listObject.push({ type: 'couple', qty: cart.couple.quantity, price: cart.couple.price, total: totalCouple });
+            }
+            return isObject ? listObject : listString;
+        }
+
+        // Função para abrir o chat do WhatsApp
+        function openWhatsAppChat(data) {
+            const itemsSummary = getItemsList(false); // String
+            
+            const message = encodeURIComponent(
+                `Olá, ACESSO 31! Meu nome é *${data.name}* e estou finalizando a compra dos ingressos para o evento 'NOITE DO MEDO'.\n\n` +
+                `*DETALHES DO PEDIDO (ID ${data.orderId || 'Sem ID'}):*\n` +
+                `${itemsSummary}\n` +
+                `*VALOR TOTAL:* ${data.totalFormatted}\n\n` +
+                `_INFORMAÇÃO:_ O Contrato de Adesão foi registrado no seu sistema. Por favor, confirme o pedido e envie as instruções para pagamento!\n` +
+                `Localidade: ${data.locality} | Telefone: ${data.phone}`
+            );
+
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+            
+            // Abrir em uma nova aba
+            window.open(url, '_blank');
+        }
+
+
+        // Função que gera o conteúdo ABNT (apenas texto/string)
+        function getABNTContractContent(data) {
+            const itemsListFormatted = data.items.replace(/\n/g, '').replace(/\*/g, '').replace('  ', ' ');
+            
+            return `
+                CONTRATO DE ADESÃO AO EVENTO "NOITE DO MEDO"
+
+                1. CONTRATANTE E OBJETO
+                Pelo presente instrumento particular, o(a) CONTRATANTE, qualificado(a) como:
+                - Nome Completo: ${data.name}
+                - Localidade: ${data.locality}
+                - Telefone: ${data.phone}
+
+                Declara, de livre e espontânea vontade, aderir e contratar os serviços de acesso ao evento "NOITE DO MEDO", conforme os itens discriminados abaixo:
+                ${itemsListFormatted}
+                
+                O VALOR TOTAL da presente contratação é de ${data.total}, que será pago conforme as instruções de pagamento enviadas pela ACESSO 31.
+
+                2. CLÁUSULAS DE ADESÃO E RESPONSABILIDADE
+                
+                Cláusula Primeira: O CONTRATANTE declara ter ciência das regras de idade para acesso ao evento. É permitida a entrada de menores de idade até 13 (treze) anos, desde que estejam, obrigatoriamente, acompanhados por um dos pais ou responsável legal, portando autorização por escrito e documento oficial com foto.
+
+                Cláusula Segunda: A venda e o consumo de bebidas alcoólicas são estritamente proibidos para menores de 18 (dezoito) anos. A organização se reserva o direito de solicitar documento de identificação a qualquer momento.
+                
+                Cláusula Terceira: O acesso é condicionado à utilização de Traje Temático (Cosplay ou Fantasia completa de Terror). Trajes incompletos ou casuais implicarão na negação de acesso, sem direito a reembolso.
+
+                Cláusula Quarta: O CONTRATANTE concorda com as regras de conduta, sendo a violência, o vandalismo e a perturbação da ordem causas para a expulsão imediata do local.
+
+                3. DISPOSIÇÕES FINAIS
+
+                Por estar de acordo com todas as cláusulas e condições estabelecidas, o CONTRATANTE adere ao presente Termo.
+
+                [Assinatura Eletrônica do CONTRATANTE: ${data.name} - ${data.today}]
+                [Assinatura Eletrônica da CONTRATADA: ACESSO 31 - ${data.today}]
+
+                Uauá/BA, ${data.today}.
+            `.trim();
+        }
+        
+        // Função para mostrar uma mensagem temporária (no topo da tela)
+        function showTempMessage(message, type) {
+            let messageBox = document.getElementById('temp-message');
+            
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-red-600', 'bg-green-600', 'bg-yellow-600', '-translate-y-full');
+            
+            if (type === 'success') {
+                messageBox.classList.remove('bg-red-600', 'bg-yellow-600');
+                messageBox.classList.add('bg-green-600');
+            } else if (type === 'error') {
+                 messageBox.classList.remove('bg-green-600', 'bg-yellow-600');
+                messageBox.classList.add('bg-red-600');
+            } else if (type === 'warning') {
+                 messageBox.classList.remove('bg-red-600', 'bg-green-600');
+                messageBox.classList.add('bg-yellow-600');
+            }
+
+            // Exibe
+            setTimeout(() => {
+                messageBox.style.transform = 'translate(-50%, 0)'; 
+            }, 10);
+            
+            // Esconde
+            setTimeout(() => {
+                messageBox.style.transform = 'translate(-50%, -100%)'; 
+                setTimeout(() => messageBox.classList.add('hidden'), 500);
+            }, 5000); 
+        }
